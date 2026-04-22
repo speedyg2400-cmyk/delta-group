@@ -1,0 +1,58 @@
+{
+  "settings": {
+    "logoType": "default",
+    "logoData": ""
+  },
+  "users": [
+    {
+      "id": "68e1a617-9009-4770-b475-8197e450962f",
+      "name": "Administrator",
+      "playerName": "DeltaAdmin",
+      "email": "admin@deltagroup.local",
+      "password": "Admin123!",
+      "phone": "",
+      "roles": [
+        "Squad Leader"
+      ],
+      "bio": "",
+      "isAdmin": true,
+      "isActive": true,
+      "profileCompleted": true,
+      "createdAt": "2026-04-22T08:28:05.354Z"
+    }
+  ],
+  "trainings": [
+    {
+      "id": "80abb8b9-27e4-432a-aade-c597c2caca87",
+      "title": "Søndagstræning",
+      "date": "2026-04-26",
+      "time": "10:00",
+      "location": "Skovbanen",
+      "description": "Fælles træning for Delta Group.",
+      "createdAt": "2026-04-22T08:28:05.354Z"
+    }
+  ],
+  "theoryTasks": [
+    {
+      "id": "3a609484-f16e-437b-8bbc-9622054560be",
+      "title": "Grundregler for sikkerhed",
+      "category": "Regler",
+      "dueDate": "2026-04-29",
+      "content": "Læs gruppens sikkerhedsregler hjemme. Fokus på våbenhåndtering, safe zone og kommandoer under spil.",
+      "questions": "1. Hvornår skal magasin tages ud?\n2. Hvad gør man i safe zone?\n3. Hvem kalder man på ved skade?",
+      "createdAt": "2026-04-22T08:28:05.354Z"
+    }
+  ],
+  "taskProgress": [],
+  "announcements": [
+    {
+      "id": "2536a4d6-1a0a-42a8-a9b0-3c8e770e67d9",
+      "title": "Velkommen til Delta Group appen",
+      "text": "Her kan du se opslag, billeder og teoriopgaver. Admin kan oprette nyt indhold direkte i appen.",
+      "image": "",
+      "createdAt": "2026-04-22T08:28:05.354Z",
+      "authorId": "68e1a617-9009-4770-b475-8197e450962f"
+    }
+  ],
+  "responses": []
+}

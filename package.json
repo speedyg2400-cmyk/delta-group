@@ -1,0 +1,10 @@
+{
+  "name": "delta-group-mobile-pwa",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Delta Group PWA til mobil og computer",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

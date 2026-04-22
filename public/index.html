@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delta Group App</title>
+  <meta name="theme-color" content="#0b0f16" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/assets/icon-180.png" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: rgba(17,24,39,0.96);
+      --panel-2: #1f2937;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --line: #334155;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #020617, #111827 30%, #0f172a);
+      color: var(--text);
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 20px; }
+    .header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom: 20px; }
+    .brand { display:flex; align-items:center; gap: 14px; min-width: 0; }
+    .logoWrap { width: 64px; height: 64px; border-radius: 18px; background:#020617; border:1px solid var(--line); display:grid; place-items:center; overflow:hidden; }
+    .logoWrap img, .logoWrap svg { width:100%; height:100%; object-fit:cover; }
+    h1,h2,h3,h4 { margin: 0 0 12px; }
+    p { line-height: 1.45; }
+    .muted { color: var(--muted); }
+    .card { background: var(--panel); border:1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.28); }
+    .grid { display:grid; gap: 16px; }
+    .grid-1 { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(320px,1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); }
+    label { display:block; margin: 12px 0 6px; font-size: 14px; color: #cbd5e1; }
+    input, select, textarea {
+      width:100%; padding: 12px 14px; border-radius: 12px; border:1px solid var(--line); background:#0b1220; color:var(--text);
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    input[type="checkbox"]{ width:auto; }
+    input[type="file"]{ padding:8px; }
+    button {
+      border:0; padding: 11px 16px; border-radius: 12px; cursor:pointer; color:white; font-weight:600; background: var(--blue);
+    }
+    button.secondary { background: #475569; }
+    button.success { background: var(--accent); color:#062b12; }
+    button.danger { background: var(--danger); }
+    button.warn { background: var(--warn); color:#2b1700; }
+    .actions { display:flex; flex-wrap:wrap; gap: 8px; margin-top: 14px; }
+    .tabs { display:flex; gap:10px; flex-wrap:wrap; margin: 18px 0; }
+    .tab { background:#0b1220; border:1px solid var(--line); }
+    .tab.active { background: var(--accent); color:#062b12; }
+    .list { display:grid; gap: 12px; }
+    .item { background:#0b1220; border:1px solid var(--line); border-radius:16px; padding: 14px; }
+    .row { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:flex-start; }
+    .badge { display:inline-block; padding: 6px 10px; border-radius:999px; background:#1e293b; border:1px solid var(--line); font-size:12px; margin: 4px 6px 0 0; }
+    .good { background: rgba(34,197,94,0.15); color:#86efac; border-color: rgba(34,197,94,0.35); }
+    .bad { background: rgba(239,68,68,0.15); color:#fca5a5; border-color: rgba(239,68,68,0.35); }
+    .todo { background: rgba(245,158,11,0.15); color:#fcd34d; border-color: rgba(245,158,11,0.35); }
+    .pill { display:inline-block; padding: 8px 12px; border-radius: 999px; background:#162033; color:#bfdbfe; font-size:12px; }
+    .hidden { display:none !important; }
+    .notice { padding: 12px 14px; border-radius: 12px; background:#132033; border:1px solid #27456e; color:#bfdbfe; margin-bottom: 12px; }
+    .stats { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap:12px; }
+    .stat { background:#0b1220; border:1px solid var(--line); border-radius:16px; padding:14px; }
+    .small { font-size: 13px; }
+    .tiny { font-size: 12px; }
+    hr { border: none; border-top: 1px solid var(--line); margin: 16px 0; }
+    .imagePreview, .postImage { max-width:100%; border-radius:14px; border:1px solid var(--line); margin-top:10px; }
+    .inlineChecks { display:flex; flex-wrap:wrap; gap:8px 14px; }
+    .inlineChecks label { display:inline-flex; align-items:center; gap:6px; margin:0; }
+    .empty { color: var(--muted); font-style: italic; }
+
+    .installRow { margin-top: 10px; }
+    .topMeta { display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+    .heroLogo { width:100%; border-radius:18px; border:1px solid var(--line); margin-bottom:16px; display:block; }
+    .linkBtn { display:inline-flex; align-items:center; gap:8px; text-decoration:none; }
+    @media (max-width: 720px) {
+      .container { padding: 12px; }
+      .header { align-items:flex-start; flex-direction:column; }
+      .brand { width:100%; }
+      .logoWrap { width: 56px; height: 56px; border-radius: 14px; }
+      h1 { font-size: 26px; }
+      .tabs { overflow:auto; flex-wrap:nowrap; padding-bottom:4px; }
+      .tab { white-space:nowrap; }
+      button { width:100%; }
+      .actions button { flex:1 1 100%; }
+      .row { flex-direction:column; }
+      .topMeta { width:100%; justify-content:flex-start; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <div class="logoWrap" id="headerLogo"></div>
+        <div>
+          <h1>Delta Group</h1>
+          <div class="muted">Airsoft app — mobil og computer</div>
+        </div>
+      </div>
+      <div class="topMeta"><button id="installBtn" class="secondary hidden" onclick="installApp()">Installer app</button><div id="topUser" class="muted"></div></div>
+    </div>
+
+    <section id="loginView" class="card">
+      <h2>Log ind</h2>
+      <p class="muted">Denne version virker som web-app på både mobil og computer. Når den lægges online, kan hele holdet bruge den samme app og installere den på telefonen.</p>
+      <div class="notice">
+        <strong>Standard admin-login</strong><br>
+        E-mail: admin@deltagroup.local<br>
+        Kodeord: Admin123!
+      </div>
+      <label for="loginEmail">E-mail</label>
+      <input id="loginEmail" type="email" placeholder="admin@deltagroup.local">
+      <label for="loginPassword">Kodeord</label>
+      <input id="loginPassword" type="password" placeholder="Kodeord">
+      <div class="actions">
+        <button onclick="login()">Log ind</button>
+        <button class="secondary" onclick="fillAdmin()">Udfyld admin-login</button>
+      </div>
+    </section>
+
+    <section id="appView" class="hidden">
+      <div class="tabs" id="tabs"></div>
+      <div id="content"></div>
+    </section>
+  </div>
+
+<script>
+const ROLE_OPTIONS = [
+  'Assault Rifle', 'Rifleman', 'Milsim', 'Sniper', 'DMR', 'Medic', 'Support Gunner', 'Breacher',
+  'Scout', 'Recon', 'Grenadier', 'Pointman', 'Radio Operator', 'Squad Leader', 'Team Leader'
+];
+
+let state = { settings:{logoType:'default',logoData:''}, users:[], trainings:[], theoryTasks:[], taskProgress:[], announcements:[], responses:[], currentUserId:null };
+let currentUserId = null;
+let currentTab = 'dashboard';
+let authToken = localStorage.getItem('deltaGroupAuthToken') || '';
+let deferredPrompt = null;
+
+async function init() {
+  render();
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+  }
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('installBtn')?.classList.remove('hidden');
+  });
+  if (authToken) {
+    try {
+      await fetchState();
+    } catch {
+      authToken = '';
+      localStorage.removeItem('deltaGroupAuthToken');
+      render();
+    }
+  }
+}
+function setToken(token) {
+  authToken = token || '';
+  if (authToken) localStorage.setItem('deltaGroupAuthToken', authToken);
+  else localStorage.removeItem('deltaGroupAuthToken');
+}
+async function installApp() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('installBtn')?.classList.add('hidden');
+}
+async function api(path, method='GET', body=null) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (authToken) headers.Authorization = `Bearer ${authToken}`;
+  const res = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Noget gik galt.');
+  return data;
+}
+async function fetchState() {
+  const data = await api('/api/state');
+  state = data;
+  currentUserId = data.currentUserId;
+  render();
+}
+async function apiAction(type, payload = {}) {
+  const data = await api('/api/action', 'POST', { type, payload });
+  if (data.token) setToken(data.token);
+  state = data.state;
+  currentUserId = state.currentUserId;
+  render();
+  return data;
+}
+function currentUser() { return state.users.find(u => u.id === currentUserId) || null; }
+function isAdmin() { return !!currentUser()?.isAdmin; }
+function fillAdmin() {
+  document.getElementById('loginEmail').value = 'admin@deltagroup.local';
+  document.getElementById('loginPassword').value = 'Admin123!';
+}
+async function login() {
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const password = document.getElementById('loginPassword').value;
+  try {
+    const data = await api('/api/login', 'POST', { email, password });
+    setToken(data.token);
+    await fetchState();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+async function logout() {
+  try { if (authToken) await api('/api/logout', 'POST'); } catch {}
+  setToken('');
+  currentUserId = null;
+  state = { settings:{logoType:'default',logoData:''}, users:[], trainings:[], theoryTasks:[], taskProgress:[], announcements:[], responses:[], currentUserId:null };
+  render();
+}
+function formatDate(date) {
+  if (!date) return '';
+  return new Date(date + 'T00:00:00').toLocaleDateString('da-DK');
+}
+function formatDateTime(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleString('da-DK');
+}
+function tabsForUser() {
+  const tabs = [
+    ['dashboard','Forside'],
+    ['announcements','Opslag'],
+    ['trainings','Træninger'],
+    ['theory','Teori'],
+    ['profile','Min profil']
+  ];
+  if (isAdmin()) tabs.splice(4, 0, ['members','Medlemmer'], ['settings','Indstillinger']);
+  return tabs;
+}
+function logoSrc() {
+  if (state.settings?.logoType === 'custom' && state.settings.logoData) return state.settings.logoData;
+  return '/assets/logo-banner.jpg';
+}
+function renderLogo() {
+  const wrap = document.getElementById('headerLogo');
+  if (!wrap) return;
+  wrap.innerHTML = `<img src="${logoSrc()}" alt="Delta Group logo">`;
+}
+function render() {
+  const user = currentUser();
+  renderLogo();
+  document.getElementById('loginView').classList.toggle('hidden', !!user);
+  document.getElementById('appView').classList.toggle('hidden', !user);
+  document.getElementById('topUser').innerHTML = user ? `${escapeHtml(user.playerName || user.name)} · ${user.isAdmin ? 'Admin' : 'Medlem'} <button class="secondary" onclick="logout()" style="margin-left:8px;padding:7px 10px;">Log ud</button>` : '';
+  if (!user) return;
+  const tabs = tabsForUser();
+  document.getElementById('tabs').innerHTML = tabs.map(([key,label]) => `<button class="tab ${currentTab===key?'active':''}" onclick="setTab('${key}')">${label}</button>`).join('');
+  const content = document.getElementById('content');
+  const views = {
+    dashboard: dashboardView,
+    announcements: announcementsView,
+    trainings: trainingsView,
+    theory: theoryView,
+    profile: profileView,
+    members: membersView,
+    settings: settingsView,
+  };
+  content.innerHTML = views[currentTab] ? views[currentTab]() : dashboardView();
+}
+function setTab(tab) { currentTab = tab; render(); }
+
+function dashboardView() {
+  const u = currentUser();
+  const upcoming = [...state.trainings].sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time));
+  const next = upcoming[0];
+  const latestPost = [...state.announcements].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt))[0];
+  const incompleteTasks = state.theoryTasks.filter(task => !progressFor(task.id, u.id)?.done).length;
+  return `
+    <img src="${logoSrc()}" alt="Delta Group logo" class="heroLogo">
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>Velkommen, ${escapeHtml(u.playerName || u.name)}</h2>
+        <div class="stats">
+          <div class="stat"><div class="muted small">Aktive medlemmer</div><h3>${state.users.filter(x=>x.isActive).length}</h3></div>
+          <div class="stat"><div class="muted small">Kommende træninger</div><h3>${state.trainings.length}</h3></div>
+          <div class="stat"><div class="muted small">Teori mangler</div><h3>${incompleteTasks}</h3></div>
+          <div class="stat"><div class="muted small">Dine roller</div><h3>${u.roles?.join(', ') || 'Ingen'}</h3></div>
+        </div>
+        ${!u.profileCompleted ? `<div class="notice" style="margin-top:14px;">Din profil er ikke færdig endnu. Gå til <strong>Min profil</strong> og udfyld resten.</div>` : ''}
+      </div>
+      <div class="card">
+        <h2>Næste træning</h2>
+        ${next ? `
+          <div class="item">
+            <h3>${escapeHtml(next.title)}</h3>
+            <div class="muted">${formatDate(next.date)} kl. ${escapeHtml(next.time)} · ${escapeHtml(next.location)}</div>
+            <p>${escapeHtml(next.description || '')}</p>
+            ${trainingResponseButtons(next.id)}
+          </div>
+        ` : '<p class="empty">Ingen træninger endnu.</p>'}
+      </div>
+    </div>
+    <div class="grid grid-2" style="margin-top:16px;">
+      <div class="card">
+        <h2>Seneste opslag</h2>
+        ${latestPost ? `
+          <div class="item">
+            <h3>${escapeHtml(latestPost.title)}</h3>
+            <div class="muted small">${escapeHtml(memberName(latestPost.authorId))} · ${formatDateTime(latestPost.createdAt)}</div>
+            <p>${formatMultiline(latestPost.text)}</p>
+            ${latestPost.image ? `<img class="postImage" src="${latestPost.image}" alt="Opslag billede">` : ''}
+          </div>` : '<p class="empty">Ingen opslag endnu.</p>'}
+      </div>
+      <div class="card">
+        <h2>Hjemmeopgave</h2>
+        ${state.theoryTasks[0] ? theoryMiniCard(state.theoryTasks[0]) : '<p class="empty">Ingen teoriopgaver endnu.</p>'}
+      </div>
+    </div>`;
+}
+
+function membersView() {
+  return `
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>Opret medlem</h2>
+        <label>Rigtigt navn</label>
+        <input id="m_name" placeholder="Fx Mads Jensen">
+        <label>E-mail</label>
+        <input id="m_email" type="email" placeholder="Fx mads@mail.dk">
+        <label>Midlertidigt kodeord</label>
+        <input id="m_password" placeholder="Fx Delta123!">
+        <label>Spiller-navn</label>
+        <input id="m_playerName" placeholder="Fx Ghost">
+        <label>Telefon</label>
+        <input id="m_phone" placeholder="Fx 12345678">
+        <label>Roller</label>
+        <div class="inlineChecks">${ROLE_OPTIONS.map(r=>`<label><input type="checkbox" class="memberRoleCheck" value="${escapeHtml(r)}"> ${escapeHtml(r)}</label>`).join('')}</div>
+        <label style="margin-top:12px;"><input id="m_isAdmin" type="checkbox"> Gør denne bruger til admin</label>
+        <div class="actions">
+          <button class="success" onclick="createMember()">Opret medlem</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Medlemsliste</h2>
+        <div class="list">
+          ${state.users.map(user => `
+            <div class="item">
+              <div class="row">
+                <div>
+                  <strong>${escapeHtml(user.playerName || user.name)}</strong>
+                  <div class="muted small">${escapeHtml(user.name)} · ${escapeHtml(user.email)}</div>
+                  <div>${(user.roles||[]).map(r=>`<span class="badge">${escapeHtml(r)}</span>`).join('') || '<span class="empty">Ingen roller</span>'}</div>
+                  <div class="small muted">${user.isAdmin ? 'Admin' : 'Medlem'} · ${user.isActive ? 'Aktiv' : 'Inaktiv'} · ${user.profileCompleted ? 'Profil udfyldt' : 'Profil mangler'}</div>
+                </div>
+                <div class="actions">
+                  <button class="secondary" onclick="editMember('${user.id}')">Rediger</button>
+                  <button class="warn" onclick="toggleMemberActive('${user.id}')">${user.isActive ? 'Deaktiver' : 'Aktiver'}</button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+function announcementsView() {
+  const posts = [...state.announcements].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  return `
+    <div class="grid ${isAdmin() ? 'grid-2' : 'grid-1'}">
+      ${isAdmin() ? `
+      <div class="card">
+        <h2>Nyt opslag</h2>
+        <label>Overskrift</label>
+        <input id="a_title" placeholder="Fx Husk træning på søndag">
+        <label>Tekst</label>
+        <textarea id="a_text" placeholder="Skriv opslaget her"></textarea>
+        <label>Billede til opslag (valgfrit)</label>
+        <input id="a_image" type="file" accept="image/*" onchange="previewImage(this, 'a_preview')">
+        <img id="a_preview" class="imagePreview hidden" alt="Forhåndsvisning af opslag billede">
+        <div class="actions"><button class="success" onclick="createAnnouncement()">Post opslag</button></div>
+      </div>` : ''}
+      <div class="card">
+        <h2>Opslag</h2>
+        <div class="list">
+          ${posts.map(post => `
+            <div class="item">
+              <div class="row">
+                <div>
+                  <h3>${escapeHtml(post.title)}</h3>
+                  <div class="muted small">${escapeHtml(memberName(post.authorId))} · ${formatDateTime(post.createdAt)}</div>
+                </div>
+                ${isAdmin() ? `<div class="actions"><button class="danger" onclick="deleteAnnouncement('${post.id}')">Slet</button></div>` : ''}
+              </div>
+              <p>${formatMultiline(post.text)}</p>
+              ${post.image ? `<img class="postImage" src="${post.image}" alt="Opslag billede">` : ''}
+            </div>`).join('') || '<p class="empty">Ingen opslag endnu.</p>'}
+        </div>
+      </div>
+    </div>`;
+}
+
+function theoryView() {
+  const tasks = [...state.theoryTasks].sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||''));
+  return `
+    <div class="grid ${isAdmin() ? 'grid-2' : 'grid-1'}">
+      ${isAdmin() ? `
+      <div class="card">
+        <h2>Ny teoriopgave</h2>
+        <label>Titel</label>
+        <input id="tt_title" placeholder="Fx Regler i safe zone">
+        <label>Kategori</label>
+        <input id="tt_category" placeholder="Fx Regler, Taktik, Kommunikation">
+        <label>Deadline</label>
+        <input id="tt_dueDate" type="date">
+        <label>Opgavetekst</label>
+        <textarea id="tt_content" placeholder="Det medlemmerne skal læse eller øve hjemme"></textarea>
+        <label>Spørgsmål til næste træning</label>
+        <textarea id="tt_questions" placeholder="Fx 1. Hvornår skal sikring være på?\n2. Hvem må kalde stop?"></textarea>
+        <div class="actions"><button class="success" onclick="createTheoryTask()">Opret teoriopgave</button></div>
+      </div>` : ''}
+      <div class="card">
+        <h2>Teori og hjemmeopgaver</h2>
+        <div class="list">
+          ${tasks.map(task => theoryCard(task)).join('') || '<p class="empty">Ingen teoriopgaver endnu.</p>'}
+        </div>
+      </div>
+    </div>`;
+}
+
+function theoryMiniCard(task) {
+  const progress = progressFor(task.id, currentUserId);
+  return `
+    <div class="item">
+      <h3>${escapeHtml(task.title)}</h3>
+      <div class="muted small">${escapeHtml(task.category || 'Teori')} · Deadline ${task.dueDate ? formatDate(task.dueDate) : 'ikke sat'}</div>
+      <p>${escapeHtml(task.content)}</p>
+      <span class="badge ${progress?.done ? 'good' : 'todo'}">${progress?.done ? 'Læst færdig' : 'Manglende læsning'}</span>
+    </div>`;
+}
+
+function theoryCard(task) {
+  const progress = progressFor(task.id, currentUserId);
+  const doneBy = state.taskProgress.filter(p => p.taskId === task.id && p.done).map(p => memberName(p.userId));
+  return `
+    <div class="item">
+      <div class="row">
+        <div>
+          <h3>${escapeHtml(task.title)}</h3>
+          <div class="muted small">${escapeHtml(task.category || 'Teori')} · Deadline ${task.dueDate ? formatDate(task.dueDate) : 'ikke sat'}</div>
+        </div>
+        ${isAdmin() ? `<div class="actions"><button class="secondary" onclick="editTheoryTask('${task.id}')">Rediger</button><button class="danger" onclick="deleteTheoryTask('${task.id}')">Slet</button></div>` : ''}
+      </div>
+      <p>${formatMultiline(task.content)}</p>
+      <div class="card" style="padding:12px; margin-top:10px; background:#0b1324;">
+        <strong>Spørgsmål til næste træning</strong>
+        <p class="small">${formatMultiline(task.questions || 'Ingen spørgsmål endnu.')}</p>
+      </div>
+      <div class="actions">
+        <button class="success" onclick="markTheoryDone('${task.id}', true)">Jeg har læst det${progress?.done ? ' ✓' : ''}</button>
+        <button class="secondary" onclick="markTheoryDone('${task.id}', false)">Ikke endnu${progress && !progress.done ? ' ✓' : ''}</button>
+      </div>
+      <div style="margin-top:10px;">
+        <span class="badge ${progress?.done ? 'good' : 'todo'}">${progress?.done ? 'Færdig' : 'Ikke færdig'}</span>
+      </div>
+      ${isAdmin() ? `<div class="small muted" style="margin-top:10px;"><strong>Færdigmeldte:</strong> ${doneBy.length ? doneBy.join(', ') : 'Ingen endnu'}</div>` : ''}
+    </div>`;
+}
+
+function trainingsView() {
+  const trainings = [...state.trainings].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  return `
+    <div class="grid ${isAdmin() ? 'grid-2' : 'grid-1'}">
+      ${isAdmin() ? `
+      <div class="card">
+        <h2>Opret træning</h2>
+        <label>Titel</label>
+        <input id="t_title" placeholder="Fx Søndagstræning">
+        <label>Dato</label>
+        <input id="t_date" type="date">
+        <label>Tidspunkt</label>
+        <input id="t_time" type="time">
+        <label>Sted</label>
+        <input id="t_location" placeholder="Fx Skovbanen">
+        <label>Beskrivelse</label>
+        <textarea id="t_description" placeholder="Skriv info om træningen"></textarea>
+        <div class="actions"><button class="success" onclick="createTraining()">Opret træning</button></div>
+      </div>` : ''}
+      <div class="card">
+        <h2>Kommende træninger</h2>
+        <div class="list">
+          ${trainings.map(t => trainingCard(t)).join('') || '<p class="empty">Ingen træninger endnu.</p>'}
+        </div>
+      </div>
+    </div>`;
+}
+
+function trainingCard(t) {
+  const yes = state.responses.filter(r=>r.trainingId===t.id && r.status==='deltager');
+  const no = state.responses.filter(r=>r.trainingId===t.id && r.status==='deltager_ikke');
+  return `
+    <div class="item">
+      <div class="row">
+        <div>
+          <h3>${escapeHtml(t.title)}</h3>
+          <div class="muted">${formatDate(t.date)} kl. ${escapeHtml(t.time)} · ${escapeHtml(t.location)}</div>
+        </div>
+        ${isAdmin() ? `<div class="actions"><button class="secondary" onclick="editTraining('${t.id}')">Rediger</button><button class="danger" onclick="deleteTraining('${t.id}')">Slet</button></div>` : ''}
+      </div>
+      <p>${escapeHtml(t.description || '')}</p>
+      ${trainingResponseButtons(t.id)}
+      <hr>
+      <div><span class="badge good">Deltager: ${yes.length}</span><span class="badge bad">Deltager ikke: ${no.length}</span></div>
+      <div style="margin-top:10px;" class="small">
+        <strong>Deltagere:</strong><br>
+        ${yes.length ? yes.map(r=>memberName(r.userId)).join(', ') : '<span class="muted">Ingen endnu</span>'}
+      </div>
+      <div style="margin-top:8px;" class="small">
+        <strong>Deltager ikke:</strong><br>
+        ${no.length ? no.map(r=>memberName(r.userId)).join(', ') : '<span class="muted">Ingen endnu</span>'}
+      </div>
+    </div>`;
+}
+
+function trainingResponseButtons(trainingId) {
+  const r = state.responses.find(x=>x.trainingId===trainingId && x.userId===currentUserId);
+  return `<div class="actions">
+    <button class="success" onclick="setResponse('${trainingId}','deltager')">Jeg deltager${r?.status==='deltager' ? ' ✓' : ''}</button>
+    <button class="danger" onclick="setResponse('${trainingId}','deltager_ikke')">Jeg deltager ikke${r?.status==='deltager_ikke' ? ' ✓' : ''}</button>
+  </div>`;
+}
+
+function profileView() {
+  const u = currentUser();
+  return `
+    <div class="card">
+      <h2>Min profil</h2>
+      <label>Rigtigt navn</label>
+      <input id="p_name" value="${attr(u.name)}">
+      <label>Spiller-navn</label>
+      <input id="p_playerName" value="${attr(u.playerName || '')}">
+      <label>E-mail</label>
+      <input id="p_email" value="${attr(u.email)}">
+      <label>Telefon</label>
+      <input id="p_phone" value="${attr(u.phone || '')}">
+      <label>Rolle(r)</label>
+      <div class="inlineChecks">${ROLE_OPTIONS.map(role => `<label><input type="checkbox" class="roleCheck" value="${role}" ${(u.roles||[]).includes(role)?'checked':''}> ${role}</label>`).join('')}</div>
+      <label>Om dig</label>
+      <textarea id="p_bio">${escapeHtml(u.bio || '')}</textarea>
+      <label>Nyt kodeord</label>
+      <input id="p_password" type="password" placeholder="Lad være tomt hvis det ikke skal ændres">
+      <div class="actions"><button onclick="saveProfile()">Gem profil</button></div>
+      ${u.isAdmin ? '<p class="muted small" style="margin-top:12px;">Admin-status ændres stadig fra fanen Medlemmer.</p>' : ''}
+    </div>`;
+}
+
+function settingsView() {
+  if (!isAdmin()) return '<div class="card"><p>Kun admin.</p></div>';
+  return `
+    <div class="grid grid-2">
+      <div class="card">
+        <h2>Logo og udseende</h2>
+        <p class="muted">Standardlogoet er jeres rigtige Delta Group logo. Du kan også skifte til et andet logo her senere.</p>
+        <label>Upload logo</label>
+        <input id="logoUpload" type="file" accept="image/*" onchange="saveCustomLogo(this)">
+        <div class="actions">
+          <button class="secondary" onclick="useDefaultLogo()">Brug standardlogo</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Data</h2>
+        <p class="muted">Data gemmes på serveren, så alle medlemmer kan se det samme, når appen er lagt online.</p>
+        <div class="actions">
+          <button class="warn" onclick="exportBackup()">Eksportér backup</button>
+          <button class="danger" onclick="resetAppData()">Nulstil alt data</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+async function createMember() {
+  const payload = {
+    name: val('m_name'),
+    email: val('m_email').toLowerCase(),
+    password: val('m_password'),
+    playerName: val('m_playerName'),
+    phone: val('m_phone'),
+    roles: [...document.querySelectorAll('.memberRoleCheck:checked')].map(x=>x.value),
+    isAdmin: document.getElementById('m_isAdmin').checked
+  };
+  try {
+    await apiAction('createMember', payload);
+    alert('Medlem oprettet.');
+  } catch (e) { alert(e.message); }
+}
+async function editMember(id) {
+  const user = state.users.find(u=>u.id===id); if (!user) return;
+  const name = prompt('Rigtigt navn:', user.name); if (name===null) return;
+  const playerName = prompt('Spiller-navn:', user.playerName || ''); if (playerName===null) return;
+  const phone = prompt('Telefon:', user.phone || ''); if (phone===null) return;
+  const role = prompt('Roller kommasepareret:', (user.roles||[]).join(', ')); if (role===null) return;
+  const makeAdmin = confirm(user.isAdmin ? 'Behold admin-rettigheder? Tryk OK for ja, Annuller for at fjerne.' : 'Giv admin-rettigheder?');
+  try {
+    await apiAction('updateMember', { id, name: name.trim(), playerName: playerName.trim(), phone: phone.trim(), roles: role.split(',').map(x=>x.trim()).filter(Boolean), isAdmin: makeAdmin });
+  } catch (e) { alert(e.message); }
+}
+async function toggleMemberActive(id) {
+  try { await apiAction('toggleMemberActive', { id }); } catch (e) { alert(e.message); }
+}
+async function createTraining() {
+  const payload = { title: val('t_title'), date: val('t_date'), time: val('t_time'), location: val('t_location'), description: val('t_description') };
+  try { await apiAction('createTraining', payload); alert('Træning oprettet.'); } catch (e) { alert(e.message); }
+}
+async function editTraining(id) {
+  const t = state.trainings.find(x=>x.id===id); if (!t) return;
+  const title = prompt('Titel:', t.title); if (title===null) return;
+  const date = prompt('Dato (YYYY-MM-DD):', t.date); if (date===null) return;
+  const time = prompt('Tid (HH:MM):', t.time); if (time===null) return;
+  const location = prompt('Sted:', t.location); if (location===null) return;
+  const description = prompt('Beskrivelse:', t.description || ''); if (description===null) return;
+  try { await apiAction('updateTraining', { id, title, date, time, location, description }); } catch (e) { alert(e.message); }
+}
+async function deleteTraining(id) {
+  if (!confirm('Slet denne træning?')) return;
+  try { await apiAction('deleteTraining', { id }); } catch (e) { alert(e.message); }
+}
+async function setResponse(trainingId, status) {
+  try { await apiAction('respondTraining', { trainingId, status }); } catch (e) { alert(e.message); }
+}
+async function createTheoryTask() {
+  const payload = { title: val('tt_title'), category: val('tt_category'), dueDate: val('tt_dueDate'), content: val('tt_content'), questions: val('tt_questions') };
+  try { await apiAction('createTheoryTask', payload); alert('Teoriopgave oprettet.'); } catch (e) { alert(e.message); }
+}
+async function editTheoryTask(id) {
+  const task = state.theoryTasks.find(t=>t.id===id); if (!task) return;
+  const title = prompt('Titel:', task.title); if (title===null) return;
+  const category = prompt('Kategori:', task.category || ''); if (category===null) return;
+  const dueDate = prompt('Deadline (YYYY-MM-DD):', task.dueDate || ''); if (dueDate===null) return;
+  const content = prompt('Opgavetekst:', task.content || ''); if (content===null) return;
+  const questions = prompt('Spørgsmål:', task.questions || ''); if (questions===null) return;
+  try { await apiAction('updateTheoryTask', { id, title, category, dueDate, content, questions }); } catch (e) { alert(e.message); }
+}
+async function deleteTheoryTask(id) {
+  if (!confirm('Slet denne teoriopgave?')) return;
+  try { await apiAction('deleteTheoryTask', { id }); } catch (e) { alert(e.message); }
+}
+function progressFor(taskId, userId) {
+  return state.taskProgress.find(p=>p.taskId===taskId && p.userId===userId) || null;
+}
+async function markTheoryDone(taskId, done) {
+  try { await apiAction('markTheoryDone', { taskId, done }); } catch (e) { alert(e.message); }
+}
+async function createAnnouncement() {
+  const title = val('a_title');
+  const text = val('a_text');
+  const file = document.getElementById('a_image').files[0];
+  if (!title || !text) return alert('Udfyld overskrift og tekst.');
+  try {
+    let image = '';
+    if (file) image = await fileToDataUrl(file);
+    await apiAction('createAnnouncement', { title, text, image });
+    alert('Opslag postet.');
+  } catch (e) { alert(e.message); }
+}
+async function deleteAnnouncement(id) {
+  if (!confirm('Slet dette opslag?')) return;
+  try { await apiAction('deleteAnnouncement', { id }); } catch (e) { alert(e.message); }
+}
+async function saveProfile() {
+  try {
+    const payload = {
+      name: val('p_name'),
+      playerName: val('p_playerName'),
+      email: val('p_email').toLowerCase(),
+      phone: val('p_phone'),
+      bio: document.getElementById('p_bio').value.trim(),
+      roles: [...document.querySelectorAll('.roleCheck:checked')].map(x=>x.value),
+      password: document.getElementById('p_password').value
+    };
+    await apiAction('saveProfile', payload);
+    alert('Profil gemt.');
+  } catch (e) { alert(e.message); }
+}
+async function saveCustomLogo(input) {
+  const file = input.files?.[0];
+  if (!file) return;
+  try {
+    const logoData = await fileToDataUrl(file);
+    await apiAction('saveCustomLogo', { logoData });
+    alert('Logo gemt.');
+  } catch (e) { alert(e.message); }
+}
+async function useDefaultLogo() {
+  try { await apiAction('useDefaultLogo'); } catch (e) { alert(e.message); }
+}
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'delta-group-backup.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+async function resetAppData() {
+  if (!confirm('Er du sikker? Alt data nulstilles.')) return;
+  try {
+    const data = await api('/api/action', 'POST', { type: 'resetAppData', payload: {} });
+    setToken(data.token);
+    state = data.state;
+    currentUserId = state.currentUserId;
+    render();
+  } catch (e) { alert(e.message); }
+}
+function previewImage(input, targetId) {
+  const target = document.getElementById(targetId);
+  const file = input.files?.[0];
+  if (!file || !target) return;
+  fileToDataUrl(file).then(url => {
+    target.src = url;
+    target.classList.remove('hidden');
+  });
+}
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+function memberName(userId) {
+  const u = state.users.find(x=>x.id===userId);
+  return u ? (u.playerName || u.name) : 'Ukendt';
+}
+function val(id) { return document.getElementById(id).value.trim(); }
+function attr(str) { return String(str || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function escapeHtml(str) { return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function formatMultiline(str) { return escapeHtml(str || '').replace(/\n/g, '<br>'); }
+
+init();
+</script>
+</body>
+</html>
